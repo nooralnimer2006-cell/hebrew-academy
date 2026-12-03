@@ -1,64 +1,76 @@
-# نشر المنصة على Oracle Cloud (مجاناً)
+# نشر المنصة على Azure for Students (مجاناً وبدون بطاقة بنكية)
 
-النتيجة: موقع يعمل على مدار الساعة برابط HTTPS مثل `https://140-238-1-2.sslip.io`، وقاعدة بيانات محفوظة، ونسخة احتياطية يومية تلقائية.
+النتيجة: موقع يعمل على مدار الساعة برابط HTTPS مثل `https://20-74-1-2.sslip.io`، وقاعدة بيانات محفوظة، ونسخة احتياطية يومية تلقائية، وأصوات عبرية من الحساب نفسه.
 
 المدة المتوقّعة: حوالي ساعة في المرة الأولى.
 
+> يعمل السكربت نفسه على أي سيرفر Ubuntu آخر (Oracle Cloud أو أي VPS)؛ الخطوتان 1 و2 فقط تختلفان.
+
 ---
 
-## 1. الحسابات المطلوبة (كلها مجانية)
+## 1. الحسابات المطلوبة
 
 | الحساب | لماذا | ملاحظة |
 |---|---|---|
-| [Oracle Cloud](https://www.oracle.com/cloud/free/) | السيرفر | يطلب بطاقة بنكية للتحقّق فقط؛ الخدمات «Always Free» لا تُخصم. |
-| [GitHub](https://github.com) | نقل الكود إلى السيرفر | مستودع خاص (Private). |
-| [Azure](https://azure.microsoft.com/free/) | الأصوات العبرية | أنشئ مورد **Speech** بخطة **Free F0**، وخذ منه `Key` و`Region`. |
+| [Azure for Students](https://azure.microsoft.com/free/students) | السيرفر + الأصوات العبرية | بالإيميل الجامعي، بدون بطاقة، رصيد 100$. |
+| GitHub | نقل الكود إلى السيرفر | المستودع جاهز. |
 | Gmail | رسائل استرجاع كلمة المرور | فعّل التحقّق بخطوتين، ثم أنشئ «كلمة مرور تطبيقات» من: Google Account ← Security ← App passwords. |
 
-## 2. إنشاء السيرفر
+## 2. إنشاء السيرفر على Azure
 
-1. Oracle Cloud ← **Compute ← Instances ← Create instance**.
-2. Image: **Ubuntu 22.04** (أو 24.04).
-3. Shape: **VM.Standard.E2.1.Micro** (مجاني دائماً). إذا ظهر «Out of capacity» جرّب **Ampere A1** أو منطقة توافر (Availability Domain) أخرى.
-4. Networking: فعّل **Assign a public IPv4 address**.
-5. SSH keys: اختر **Generate a key pair** ونزّل المفتاح الخاص (`.key`) واحفظه.
-6. بعد الإنشاء: افتح الشبكة الافتراضية (VCN) ← **Security Lists ← Default** ← **Add Ingress Rules**:
-   - Source CIDR `0.0.0.0/0`، Protocol TCP، Destination port **80**
-   - وقاعدة أخرى للمنفذ **443**
+من [portal.azure.com](https://portal.azure.com): **Virtual machines ← Create ← Azure virtual machine**.
 
-## 3. رفع الكود إلى GitHub (من جهازك)
+| الحقل | القيمة |
+|---|---|
+| Subscription | Azure for Students |
+| Resource group | Create new ← `hebrew-academy` |
+| Virtual machine name | `hebrew-academy` |
+| Region | **(Middle East) UAE North** — إن لم تكن متاحة: **Qatar Central** أو **(Europe) Germany West Central** |
+| Image | **Ubuntu Server 22.04 LTS** (أو 24.04) |
+| Size | **Standard_B1s** (1 vCPU، 1 GB) — يكفي المنصة ورخيص جداً من الرصيد |
+| Authentication type | SSH public key |
+| Username | `azureuser` |
+| SSH public key source | Generate new key pair |
+| Public inbound ports | Allow selected ports ← **SSH (22)** و**HTTP (80)** و**HTTPS (443)** |
 
-أنشئ مستودعاً خاصاً فارغاً على GitHub باسم `hebrew-academy`، ثم في مجلد المشروع:
+ثم **Review + create ← Create**، ونزّل ملف المفتاح (`.pem`) عندما يُطلب واحفظه في مكان آمن.
+بعد الإنشاء انسخ **Public IP address** من صفحة السيرفر.
 
-```powershell
-git init -b main
-git add .
-git commit -m "العبرية بين يديك"
-git remote add origin https://github.com/<اسم-حسابك>/hebrew-academy.git
-git push -u origin main
-```
+> التكلفة من الرصيد: السيرفر B1s مع القرص وعنوان IP حوالي 10–15$ شهرياً (وقد يكون B1s ضمن الخدمات المجانية لحساب الطلاب)، أي أن رصيد الـ 100$ يكفي عدة أشهر. تابع الاستهلاك من قسم Education في البوابة.
 
-ملفات `.env` وقاعدة البيانات المحلية مستثناة تلقائياً ولن تُرفع.
+### مورد الأصوات (Speech)
+
+**Create a resource ← ابحث عن Speech ← Speech service ← Create**:
+- Resource group: `hebrew-academy`
+- Region: **East US** (أو أي منطقة متاحة)
+- Name: `hebrew-academy-speech`
+- Pricing tier: **Free F0**
+
+بعد الإنشاء: **Keys and Endpoint** ← انسخ **KEY 1** و**Location/Region**. هذه القيم تُكتب في ملف `.env` على السيرفر فقط — لا ترسلها لأحد.
+
+## 3. الكود على GitHub
+
+تمّ: https://github.com/nooralnimer2006-cell/hebrew-academy (بعد أي تعديل محلي: `git push`).
 
 ## 4. تجهيز السيرفر
 
-اتصل بالسيرفر (استبدل المسار والعنوان):
+اتصل بالسيرفر من PowerShell (استبدل المسار والعنوان):
 
 ```powershell
-ssh -i C:\path\to\ssh-key.key ubuntu@<IP-السيرفر>
+ssh -i C:\path\to\hebrew-academy_key.pem azureuser@<IP-السيرفر>
 ```
 
 ثم على السيرفر:
 
 ```bash
-git clone https://github.com/<اسم-حسابك>/hebrew-academy.git
+git clone https://github.com/nooralnimer2006-cell/hebrew-academy.git
 cd hebrew-academy
 sudo bash deploy/setup.sh
 ```
 
-> للمستودع الخاص سيطلب `git clone` اسم المستخدم و«كلمة مرور» هي [Personal Access Token](https://github.com/settings/tokens) بصلاحية قراءة المستودع.
+> المستودع خاص؛ سيطلب `git clone` اسم المستخدم و«كلمة مرور» هي [Personal Access Token](https://github.com/settings/tokens?type=beta) بصلاحية **Contents: Read-only** على هذا المستودع.
 
-في النهاية يطبع السكربت رابط موقعك، مثل `https://140-238-1-2.sslip.io`.
+في النهاية يطبع السكربت رابط موقعك، مثل `https://20-74-1-2.sslip.io`.
 إذا كان لديك نطاق خاص، وجّهه إلى عنوان السيرفر ثم شغّل: `sudo bash deploy/setup.sh academy.example.com`.
 
 ## 5. الإعدادات والمشرف
@@ -67,7 +79,7 @@ sudo bash deploy/setup.sh
 sudo nano .env
 ```
 
-املأ: `SMTP_USER` و`SMTP_PASS` (كلمة مرور التطبيقات) و`MAIL_FROM` و`AZURE_SPEECH_KEY` و`AZURE_SPEECH_REGION`. ثم:
+املأ: `SMTP_USER` و`SMTP_PASS` (كلمة مرور التطبيقات) و`MAIL_FROM` و`AZURE_SPEECH_KEY` و`AZURE_SPEECH_REGION` (مثل `eastus`). احفظ بـ Ctrl+O ثم Enter، واخرج بـ Ctrl+X. ثم:
 
 ```bash
 sudo systemctl restart hebrew-academy
@@ -90,6 +102,7 @@ sudo -u academy node --env-file=.env server/scripts/generate-audio.js
 - [ ] إنشاء حساب طالب، وإكمال اختبار، وظهور النتيجة في «لوحتي».
 - [ ] «نسيت كلمة المرور؟» يرسل رسالة تصل إلى البريد.
 - [ ] الدخول كمشرف وتعديل درس.
+- [ ] شخص يتقن العبرية استمع إلى عيّنة من الأصوات.
 
 ## الصيانة
 
@@ -99,3 +112,4 @@ sudo -u academy node --env-file=.env server/scripts/generate-audio.js
 | عرض السجلات | `sudo journalctl -u hebrew-academy -f` |
 | نسخة احتياطية فورية | `sudo -u academy node --env-file=.env server/scripts/backup.js` |
 | مكان النسخ الاحتياطية | `server/data/backups/` (آخر 14 نسخة، يومياً) |
+| متابعة الرصيد | Azure portal ← Education ← Overview |

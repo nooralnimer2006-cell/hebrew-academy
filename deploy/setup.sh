@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time server setup for Oracle Cloud (Ubuntu 22.04 / 24.04).
+# One-time server setup for an Ubuntu 22.04 / 24.04 server (Azure, Oracle Cloud, any VPS).
 # Run from the project folder on the server:   sudo bash deploy/setup.sh [your-domain]
 # Without a domain, a free HTTPS address <ip-with-dashes>.sslip.io is used.
 set -euo pipefail
@@ -38,10 +38,10 @@ if ! command -v caddy >/dev/null; then
   apt-get update -y && apt-get install -y caddy
 fi
 
-echo "==> Firewall: open ports 80 and 443 (Oracle images block them by default)"
+echo "==> Firewall: open ports 80 and 443 (needed on Oracle images; harmless elsewhere)"
 for port in 80 443; do
   iptables -C INPUT -p tcp --dport "$port" -m state --state NEW -j ACCEPT 2>/dev/null \
-    || iptables -I INPUT 6 -p tcp --dport "$port" -m state --state NEW -j ACCEPT
+    || iptables -I INPUT 1 -p tcp --dport "$port" -m state --state NEW -j ACCEPT
 done
 netfilter-persistent save
 
