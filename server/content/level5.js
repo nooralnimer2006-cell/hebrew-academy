@@ -1,14 +1,16 @@
 import { p, mcq, line, listen, write } from './helpers.js';
+import { nominalization, passiveVoice, academicWriting, statistics, formalRequest, presentation, environmentDebate, levelFiveReview } from './level5-extra.js';
 
 export default {
   number: 5,
   name: 'فوق المتوسط',
-  description: 'تنتقل فيه إلى العبرية الأكاديمية ولغة المؤسسات: قراءة الملخّصات البحثية، وأدوات الربط، والإعلانات الرسمية.',
+  description: 'مستوى B2: تنتقل فيه إلى العبرية الأكاديمية ولغة المؤسسات: أسماء الأفعال، والمبني للمجهول، والنِّسب، وكتابة البحث والرسائل الرسمية، والعرض الشفوي والنقاش.',
   goals: [
-    'فهم مفردات البحث العلمي والحياة الجامعية.',
-    'استخدام أدوات الربط الأكاديمية في الكتابة.',
-    'قراءة الإعلانات والتعليمات الرسمية وفهم صيغ الإلزام والمنع.',
-    'قراءة نصوص دون الاعتماد على الترجمة إلا عند الحاجة.',
+    'قراءة الملخّصات البحثية والإعلانات الرسمية وفهمها.',
+    'استخدام الأسلوب الاسمي والمبني للمجهول في الكتابة.',
+    'وصف المعطيات الإحصائية والرسوم البيانية.',
+    'كتابة فقرة أكاديمية ورسالة رسمية.',
+    'تقديم عرض شفوي والمشاركة في نقاش.',
   ],
   units: [
     {
@@ -134,7 +136,14 @@ export default {
             ],
           },
         },
+        nominalization,
+        academicWriting,
       ],
+    },
+    {
+      title: 'قواعد متقدّمة',
+      description: 'المبني للمجهول والأرقام والنِّسب.',
+      lessons: [passiveVoice, statistics],
     },
     {
       title: 'قراءة النصوص الرسمية',
@@ -248,7 +257,13 @@ export default {
             ],
           },
         },
+        formalRequest,
       ],
+    },
+    {
+      title: 'المجتمع والعرض والمراجعة',
+      description: 'العرض الشفوي، والنقاش، ومراجعة المستوى.',
+      lessons: [presentation, environmentDebate, levelFiveReview],
     },
   ],
 };
