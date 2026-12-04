@@ -25,9 +25,10 @@
 | Subscription | Azure for Students |
 | Resource group | Create new ← `hebrew-academy` |
 | Virtual machine name | `hebrew-academy` |
-| Region | **(Middle East) UAE North** — إن لم تكن متاحة: **Qatar Central** أو **(Europe) Germany West Central** |
+| Region | **(Europe) Austria East** (أو Belgium Central) — حساب الطلاب يسمح بمناطق محدّدة فقط |
+| Availability options | No infrastructure redundancy required |
 | Image | **Ubuntu Server 22.04 LTS** (أو 24.04) |
-| Size | **Standard_B1s** (1 vCPU، 1 GB) — يكفي المنصة ورخيص جداً من الرصيد |
+| Size | **Standard_B2ats_v2** (2 vCPU، 1 GB) — أرخص حجم له حصة في حساب الطلاب؛ بديل: Standard_B2als_v2 |
 | Authentication type | SSH public key |
 | Username | `azureuser` |
 | SSH public key source | Generate new key pair |
@@ -36,7 +37,9 @@
 ثم **Review + create ← Create**، ونزّل ملف المفتاح (`.pem`) عندما يُطلب واحفظه في مكان آمن.
 بعد الإنشاء انسخ **Public IP address** من صفحة السيرفر.
 
-> التكلفة من الرصيد: السيرفر B1s مع القرص وعنوان IP حوالي 10–15$ شهرياً (وقد يكون B1s ضمن الخدمات المجانية لحساب الطلاب)، أي أن رصيد الـ 100$ يكفي عدة أشهر. تابع الاستهلاك من قسم Education في البوابة.
+> التكلفة من الرصيد: السيرفر B2ats_v2 مع قرص Standard SSD وعنوان IP حوالي 10–15$ شهرياً، أي أن رصيد الـ 100$ يكفي عدة أشهر. تابع الاستهلاك من قسم Education في البوابة.
+>
+> إذا ظهر خطأ QuotaExceeded فالحجم ليس له حصة في حسابك: اختر حجماً آخر من القائمة أعلاه.
 
 ### مورد الأصوات (Speech)
 
