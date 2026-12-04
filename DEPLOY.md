@@ -45,7 +45,7 @@
 
 **Create a resource ← ابحث عن Speech ← Speech service ← Create**:
 - Resource group: `hebrew-academy`
-- Region: **East US** (أو أي منطقة متاحة)
+- Region: **Germany West Central**
 - Name: `hebrew-academy-speech`
 - Pricing tier: **Free F0**
 
@@ -60,14 +60,15 @@
 اتصل بالسيرفر من PowerShell (استبدل المسار والعنوان):
 
 ```powershell
-ssh -i C:\path\to\hebrew-academy_key.pem azureuser@<IP-السيرفر>
+icacls "$env:USERPROFILE\Downloads\hebrew-academy_key.pem" /inheritance:r /grant:r "$($env:USERNAME):R"
+ssh -i "$env:USERPROFILE\Downloads\hebrew-academy_key.pem" azureuser@<IP-السيرفر>
 ```
 
 ثم على السيرفر:
 
 ```bash
-git clone https://github.com/nooralnimer2006-cell/hebrew-academy.git
-cd hebrew-academy
+sudo git clone https://github.com/nooralnimer2006-cell/hebrew-academy.git /opt/hebrew-academy
+cd /opt/hebrew-academy
 sudo bash deploy/setup.sh
 ```
 
@@ -82,7 +83,7 @@ sudo bash deploy/setup.sh
 sudo nano .env
 ```
 
-املأ: `SMTP_USER` و`SMTP_PASS` (كلمة مرور التطبيقات) و`MAIL_FROM` و`AZURE_SPEECH_KEY` و`AZURE_SPEECH_REGION` (مثل `eastus`). احفظ بـ Ctrl+O ثم Enter، واخرج بـ Ctrl+X. ثم:
+املأ: `SMTP_USER` و`SMTP_PASS` (كلمة مرور التطبيقات) و`MAIL_FROM` و`AZURE_SPEECH_KEY` و`AZURE_SPEECH_REGION` (مثل `germanywestcentral`). احفظ بـ Ctrl+O ثم Enter، واخرج بـ Ctrl+X. ثم:
 
 ```bash
 sudo systemctl restart hebrew-academy
@@ -92,10 +93,11 @@ sudo -u academy node --env-file=.env server/scripts/create-admin.js you@example.
 ## 6. توليد الأصوات العبرية
 
 ```bash
-sudo -u academy node --env-file=.env server/scripts/generate-audio.js
+sudo systemd-run --uid=academy --working-directory=/opt/hebrew-academy --unit=hebrew-audio node --env-file=.env server/scripts/generate-audio.js
+sudo journalctl -u hebrew-audio -f      # للمتابعة؛ Ctrl+C للخروج دون إيقاف التوليد
 ```
 
-يستغرق حوالي 25 دقيقة (الخطة المجانية تسمح بنحو 20 طلباً في الدقيقة)، ويستهلك حوالي 8,000 حرف من أصل 500,000 مجانية شهرياً.
+يعمل في الخلفية حتى لو أُغلق الاتصال. يستغرق حوالي 25 دقيقة (الخطة المجانية تسمح بنحو 20 طلباً في الدقيقة)، ويستهلك حوالي 8,000 حرف من أصل 500,000 مجانية شهرياً.
 عند تعديل درس من لوحة الإدارة تُولَّد أصواته الجديدة تلقائياً.
 
 ## 7. اختبار قبل التسليم
