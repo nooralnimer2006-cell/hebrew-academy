@@ -12,17 +12,19 @@ export function useStartLearning() {
   };
 }
 
+export const LEVEL_COLORS = ['#2f80ed', '#17946a', '#e8871e', '#8e44ad', '#d64550', '#0e7c86'];
+export const levelColor = (n) => LEVEL_COLORS[(n - 1) % LEVEL_COLORS.length];
+
 export function LevelCard({ level }) {
   const { completedMap, user } = useApp();
   const all = level.units.flatMap((u) => u.lessons);
   const done = all.filter((l) => completedMap.has(l.id)).length;
   const locked = !user && level.number > 1;
   return (
-    <Link to={`/levels/${level.number}`} className="card level-card">
+    <Link to={`/levels/${level.number}`} className="card level-card" style={{ '--lv': levelColor(level.number) }}>
       <div className="level-num">{level.number}</div>
       <div className="level-body">
         <h3>{level.name}</h3>
-        <p className="muted">{level.description}</p>
         <div className="level-meta">
           <span>{all.length} دروس · {level.units.length} وحدات</span>
           {locked ? <span className="tag">يتطلّب حساباً مجانياً</span> : done > 0 && <span className="tag tag-ok">أكملت {done} من {all.length}</span>}
