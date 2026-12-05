@@ -172,6 +172,39 @@ r.delete('/me/words', requireUser, (req, res) => {
   res.json({ ok: true });
 });
 
+// ---------- Account settings ----------
+
+const passwordHashOf = (id) => db.prepare('SELECT password_hash FROM users WHERE id = ?').get(id).password_hash;
+
+r.put('/me/profile', requireUser, (req, res) => {
+  const name = String(req.body?.name || '').trim();
+  if (name.length < 2 || name.length > 80) return res.status(400).json({ error: 'أدخل اسماً من حرفين على الأقل.' });
+  db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, req.user.id);
+  res.json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id)) });
+});
+
+r.post('/me/password', requireUser, authLimit, (req, res) => {
+  const current = String(req.body?.current || '');
+  const next = String(req.body?.next || '');
+  if (!verifyPassword(current, passwordHashOf(req.user.id))) return res.status(400).json({ error: 'كلمة المرور الحالية غير صحيحة.' });
+  if (next.length < 8 || next.length > 200) return res.status(400).json({ error: 'كلمة المرور الجديدة يجب أن تتكوّن من 8 أحرف على الأقل.' });
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(next), req.user.id);
+  // Sign out every other device, then keep this one signed in.
+  db.prepare('DELETE FROM sessions WHERE user_id = ?').run(req.user.id);
+  startSession(res, req.user.id);
+  res.json({ ok: true });
+});
+
+r.post('/me/delete', requireUser, authLimit, (req, res) => {
+  if (!verifyPassword(String(req.body?.password || ''), passwordHashOf(req.user.id))) return res.status(400).json({ error: 'كلمة المرور غير صحيحة.' });
+  if (req.user.role === 'admin' && db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'").get().n <= 1) {
+    return res.status(400).json({ error: 'لا يمكن حذف حساب المدير الوحيد.' });
+  }
+  endSession(req, res);
+  db.prepare('DELETE FROM users WHERE id = ?').run(req.user.id);
+  res.json({ ok: true });
+});
+
 r.get('/me/dashboard', requireUser, (req, res) => {
   const uid = req.user.id;
   const lessons = orderedLessons();
@@ -201,7 +234,7 @@ r.get('/me/dashboard', requireUser, (req, res) => {
   const avg = db.prepare('SELECT AVG(best_score) AS a FROM progress WHERE user_id = ?').get(uid).a;
 
   res.json({
-    user: publicUser(req.user),
+    user: { ...publicUser(req.user), created_at: db.prepare('SELECT created_at FROM users WHERE id = ?').get(uid).created_at },
     currentLevel,
     levelName: levels.find((l) => l.number === currentLevel)?.name || '',
     totalLessons: lessons.length,

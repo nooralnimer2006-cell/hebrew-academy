@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { AppProvider, useApp } from './store.jsx';
 import { Logo } from './components.jsx';
 import Home from './pages/Home.jsx';
@@ -8,10 +8,24 @@ import { LevelsPage, LevelPage } from './pages/Levels.jsx';
 import LessonPage from './pages/Lesson.jsx';
 import { SectionsPage } from './pages/Sections.jsx';
 import PracticePage from './pages/Practice.jsx';
-import DashboardPage from './pages/Dashboard.jsx';
+import SettingsPage from './pages/Settings.jsx';
+import { applyPrefs, useInstall } from './prefs.js';
 import { LoginPage, RegisterPage, ForgotPage, ResetPage } from './pages/Auth.jsx';
 import { AdminPage, AdminLessonPage } from './pages/Admin.jsx';
 import './styles.css';
+
+function InstallButton() {
+  const { mode, install } = useInstall();
+  if (mode !== 'prompt') return null;
+  return <button type="button" className="install-btn" onClick={install} title="ثبّت المنصّة كتطبيق على جهازك">⤓ تثبيت</button>;
+}
+
+/** Signed-in learners land on the levels page; visitors see the welcome page. */
+function HomeOrLevels() {
+  const { user } = useApp();
+  if (user) return <Navigate to="/levels" replace />;
+  return <Home />;
+}
 
 function Header() {
   const { user, logout } = useApp();
@@ -29,6 +43,7 @@ function Header() {
             <small>أكاديمية تعلّم اللغة العبرية</small>
           </span>
         </Link>
+        <InstallButton />
         <button type="button" className="menu-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           القائمة
         </button>
@@ -36,7 +51,7 @@ function Header() {
           <NavLink to="/levels">المستويات</NavLink>
           <NavLink to="/sections">الأقسام المتخصّصة</NavLink>
           <NavLink to="/practice">تدريب المفردات</NavLink>
-          {user && <NavLink to="/dashboard">لوحتي</NavLink>}
+          <NavLink to="/settings">الإعدادات</NavLink>
           {user?.role === 'admin' && <NavLink to="/admin">الإدارة</NavLink>}
           {user === null && (
             <>
@@ -85,13 +100,14 @@ function App() {
       <Header />
       <main id="main">
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<HomeOrLevels />} />
           <Route path="/levels" element={<LevelsPage />} />
           <Route path="/levels/:number" element={<LevelPage />} />
           <Route path="/lessons/:id" element={<LessonPage />} />
           <Route path="/sections" element={<SectionsPage />} />
           <Route path="/practice" element={<PracticePage />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/dashboard" element={<Navigate to="/settings" replace />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPage />} />
@@ -104,6 +120,11 @@ function App() {
       <Footer />
     </>
   );
+}
+
+applyPrefs();
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
 createRoot(document.getElementById('root')).render(

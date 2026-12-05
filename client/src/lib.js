@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { getPrefs } from './prefs.js';
+
 export async function api(path, { method = 'GET', body, raw, contentType } = {}) {
   const headers = { 'x-academy': '1' };
   if (raw) headers['content-type'] = contentType;
@@ -71,6 +73,7 @@ export function playAudio(url, fromSequence = false) {
   if (hasSpeech) window.speechSynthesis.cancel();
   currentAudio?.pause();
   currentAudio = new Audio(url);
+  currentAudio.playbackRate = getPrefs().audioRate || 1;
   return currentAudio.play();
 }
 

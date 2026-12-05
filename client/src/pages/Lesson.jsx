@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../store.jsx';
 import { api, normalizeHebrew, playSequence, sectionLabels, shuffle, speakHebrew, useHebrewVoice } from '../lib.js';
+import { getPrefs } from '../prefs.js';
 import { ErrorBox, He, HebrewKeyboard, Loading, Mcq, Speak, VoiceNotice } from '../components.jsx';
 
 function Phrase({ item, showTr }) {
@@ -325,7 +326,7 @@ function Quiz({ lesson, nav }) {
               <div className="row">
                 {nav.next && !nextNeedsAccount && <Link className="btn" to={`/lessons/${nav.next.id}`}>الدرس التالي: {nav.next.title}</Link>}
                 {nextNeedsAccount && <Link className="btn" to="/register?reason=level2">أكملت المستوى الأول! أنشئ حساباً مجانياً للمتابعة</Link>}
-                {!nav.next && <Link className="btn" to="/dashboard">أكملت المنهج كاملاً — إلى لوحتي</Link>}
+                {!nav.next && <Link className="btn" to="/levels">أكملت المنهج كاملاً — إلى المستويات</Link>}
                 <button type="button" className="btn btn-ghost" onClick={retry}>أعد الاختبار</button>
               </div>
             </>
@@ -379,7 +380,8 @@ export default function LessonPage() {
       .then((data) => {
         if (!alive) return;
         setState({ data });
-        setShowTr(data.lesson.level_number <= 3);
+        const pref = getPrefs().showTr;
+        setShowTr(pref === 'auto' ? data.lesson.level_number <= 3 : pref === 'on');
         setTab(ORDER.find((k) => hasSection(data.lesson.content, k)) || null);
         visit(lessonId);
       })

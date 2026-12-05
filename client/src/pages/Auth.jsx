@@ -13,7 +13,7 @@ function AuthForm({ mode }) {
   const [err, setErr] = useState(null);
   const isRegister = mode === 'register';
 
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (user) return <Navigate to="/levels" replace />;
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const submit = async (e) => {
@@ -22,7 +22,7 @@ function AuthForm({ mode }) {
     setErr(null);
     try {
       await auth(isRegister ? '/auth/register' : '/auth/login', isRegister ? form : { email: form.email, password: form.password });
-      navigate('/dashboard');
+      navigate('/levels');
     } catch (ex) {
       setErr(ex.message);
     } finally {
@@ -125,7 +125,7 @@ export function ResetPage() {
     try {
       const { user } = await api('/auth/reset', { method: 'POST', body: { token, password } });
       await signedIn(user);
-      navigate('/dashboard');
+      navigate('/levels');
     } catch (ex) {
       setErr(ex.message);
     } finally {
